@@ -1,0 +1,11 @@
+// Bundle the game and all assets into a standalone HTML file.
+const fs=require('node:fs')
+process.chdir(__dirname)
+const read=name=>fs.readFileSync(name,'utf8')
+const uri=(path,mime)=>'data:'+mime+';base64,'+fs.readFileSync(path).toString('base64')
+const css=read('style.css').replace('museum.png',uri('museum.png','image/png')).replace('pixel.ttf',uri('pixel.ttf','font/ttf'))
+const html=read('index.html')
+ .replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
+ .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>'<script>'+read(file)+'</script>')
+ .replace('</html>',()=>'<!--\n'+read('LICENSE-font.txt')+'\n-->\n</html>')
+fs.writeFileSync('../Mirror-Thief.html',html)
