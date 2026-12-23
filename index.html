@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mirror Thief</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" hidden>
+<div id="scene"></div>
+<canvas id="logo" width="510" height="216" aria-label="Mirror Thief"></canvas>
+<div class="actions">
+<button class="gold" id="play"><i data-icon="play"></i>Play</button>
+<button id="levels"><i data-icon="grid"></i>Levels</button>
+</div>
+</main>
+<main id="game" hidden>
+<header><button data-icon="pause" aria-label="Pause" id="pause"></button><div id="name"></div><span id="timer"></span><button data-icon="restart" aria-label="Restart" id="restart"></button></header>
+<canvas id="board" width="960" height="800" aria-label="Museum game board"></canvas>
+<footer id="hint"></footer>
+<div class="touchTip">Drag to move</div>
+</main>
+<div id="tools" hidden><button id="help" aria-label="How to play" data-icon="help"></button><button id="audio" aria-label="Toggle sound"></button></div>
+<div id="stick" hidden><div></div></div>
+<div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+<script>
+(function () {
+  var SCRIPTS = ['src/world.js', 'src/draw.js', 'src/game.js'];
+  function progress(p) {
+    try {
+      if (window.bridge && typeof window.bridge.setGameLoadingProgress === 'function') {
+        window.bridge.setGameLoadingProgress(Math.round(p));
+      }
+    } catch (_e) {}
+  }
+  function load(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Failed to load ' + src)); };
+      document.body.appendChild(s);
+    });
+  }
+  function boot() {
+    var init = (window.bridge && typeof window.bridge.initialize === 'function')
+      ? window.bridge.initialize().catch(function () {})
+      : Promise.resolve();
+    init.then(function () {
+      progress(15);
+      return load(SCRIPTS[0]).then(function () { progress(40); });
+    }).then(function () {
+      return load(SCRIPTS[1]).then(function () { progress(65); });
+    }).then(function () {
+      return load(SCRIPTS[2]).then(function () { progress(85); });
+    }).then(function () {
+      if (typeof window.bootMirrorThief === 'function') {
+        return window.bootMirrorThief(progress);
+      }
+    }).catch(function (err) {
+      console.error(err);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
